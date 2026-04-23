@@ -1,0 +1,288 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  TrendingUp, 
+  DollarSign, 
+  Package, 
+  Truck, 
+  ShoppingCart, 
+  Calculator,
+  AlertCircle,
+  BarChart3,
+  Wallet,
+  Users,
+  ArrowRightLeft,
+  RefreshCcw
+} from 'lucide-react';
+
+const App = () => {
+  // Estado inicial baseado nos dados de Caririaçu
+  const [dados, setDados] = useState({
+    quantidade: 100,
+    valorCompraTotal: 580,
+    custoFrete: 40,
+    custoEmbalagemTotal: 20,
+    precoVendaUnitario: 15,
+    despesasFixas: 150, 
+    percentualReserva: 30, // % do lucro que fica na empresa
+  });
+
+  // Cálculos Dinâmicos
+  const calculos = useMemo(() => {
+    const custoProdutoUnitario = dados.valorCompraTotal / dados.quantidade;
+    const custoLogisticaUnitario = (dados.custoFrete + dados.custoEmbalagemTotal) / dados.quantidade;
+    const custoTotalUnitario = custoProdutoUnitario + custoLogisticaUnitario;
+    
+    const faturamentoTotal = dados.precoVendaUnitario * dados.quantidade;
+    const custoTotalVenda = custoTotalUnitario * dados.quantidade;
+    
+    const lucroBrutoTotal = faturamentoTotal - custoTotalVenda;
+    const lucroLiquidoTotal = lucroBrutoTotal - dados.despesasFixas;
+    
+    const margemLiquidaPerc = (lucroLiquidoTotal / faturamentoTotal) * 100;
+    const markup = dados.precoVendaUnitario / custoTotalUnitario;
+    
+    // Divisão de Sócios
+    const valorReserva = Math.max(0, lucroLiquidoTotal * (dados.percentualReserva / 100));
+    const valorParaSocios = Math.max(0, lucroLiquidoTotal - valorReserva);
+    const valorCadaSocio = valorParaSocios / 2;
+
+    // Payback (Em pares vendidos)
+    const investimentoTotal = dados.valorCompraTotal + dados.custoFrete + dados.custoEmbalagemTotal + dados.despesasFixas;
+    const paresParaPayback = Math.ceil(investimentoTotal / dados.precoVendaUnitario);
+
+    // Comparativo Mercados vs Sítios
+    const precoMercado = 11.50; // Média sugerida
+    const lucroMercadoPar = precoMercado - custoTotalUnitario;
+    const lucroSitioPar = dados.precoVendaUnitario - custoTotalUnitario;
+
+    return {
+      custoTotalUnitario,
+      faturamentoTotal,
+      lucroBrutoTotal,
+      lucroLiquidoTotal,
+      margemLiquidaPerc,
+      markup,
+      valorReserva,
+      valorCadaSocio,
+      paresParaPayback,
+      investimentoTotal,
+      lucroMercadoPar,
+      lucroSitioPar
+    };
+  }, [dados]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setDados(prev => ({
+      ...prev,
+      [name]: parseFloat(value) || 0
+    }));
+  };
+
+  const formatCurrency = (value) => {
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-900">
+      <div className="max-w-7xl mx-auto">
+        
+        {/* Header Profissional */}
+        <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+          <div>
+            <h1 className="text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+              <div className="bg-blue-600 p-2 rounded-lg text-white">
+                <TrendingUp className="w-6 h-6" />
+              </div>
+              GESTOR CALÇADOS <span className="text-blue-600">PRO</span>
+            </h1>
+            <p className="text-slate-500 font-medium mt-1">Caririaçu • Juazeiro do Norte</p>
+          </div>
+          <div className="flex gap-3">
+            <div className="bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100">
+              <p className="text-[10px] uppercase font-bold text-slate-400">Investimento Total</p>
+              <p className="text-lg font-bold text-slate-700">{formatCurrency(calculos.investimentoTotal)}</p>
+            </div>
+          </div>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          {/* Coluna de Configuração */}
+          <div className="lg:col-span-4 space-y-6">
+            <div className="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+              <h2 className="text-sm uppercase font-black text-slate-400 mb-6 flex items-center gap-2 tracking-widest">
+                <Calculator className="w-4 h-4" /> Parâmetros de Custo
+              </h2>
+              
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Pares</label>
+                    <input type="number" name="quantidade" value={dados.quantidade} onChange={handleChange} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Preço Compra</label>
+                    <input type="number" name="valorCompraTotal" value={dados.valorCompraTotal} onChange={handleChange} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Frete</label>
+                    <input type="number" name="custoFrete" value={dados.custoFrete} onChange={handleChange} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Embalagem</label>
+                    <input type="number" name="custoEmbalagemTotal" value={dados.custoEmbalagemTotal} onChange={handleChange} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold" />
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100">
+                  <label className="block text-sm font-black text-blue-700 mb-2 uppercase italic">Preço de Venda (Unidade)</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-blue-400">R$</span>
+                    <input type="number" name="precoVendaUnitario" value={dados.precoVendaUnitario} onChange={handleChange} className="w-full pl-10 pr-4 py-3 bg-blue-50 border-2 border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none text-xl font-black text-blue-900" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Despesas (Gás/Celular)</label>
+                  <input type="number" name="despesasFixas" value={dados.despesasFixas} onChange={handleChange} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold" />
+                </div>
+
+                <div className="p-4 bg-orange-50 rounded-xl border border-orange-100">
+                  <label className="block text-xs font-bold text-orange-700 mb-1 uppercase">Reserva da Empresa (%)</label>
+                  <input type="range" name="percentualReserva" min="0" max="100" value={dados.percentualReserva} onChange={handleChange} className="w-full h-2 bg-orange-200 rounded-lg appearance-none cursor-pointer accent-orange-600" />
+                  <div className="flex justify-between text-[10px] font-bold text-orange-600 mt-1 uppercase">
+                    <span>Reinvestir: {dados.percentualReserva}%</span>
+                    <span>Retirar: {100 - dados.percentualReserva}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Coluna de Dashboards */}
+          <div className="lg:col-span-8 space-y-6">
+            
+            {/* Top Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Lucro Líquido</p>
+                <h3 className={`text-2xl font-black mt-1 ${calculos.lucroLiquidoTotal > 0 ? 'text-green-600' : 'text-red-500'}`}>
+                  {formatCurrency(calculos.lucroLiquidoTotal)}
+                </h3>
+                <div className="mt-2 text-xs font-bold text-slate-500 flex items-center gap-1">
+                  <BarChart3 className="w-3 h-3" /> Margem: {calculos.margemLiquidaPerc.toFixed(1)}%
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Retorno (Payback)</p>
+                <div className="text-center my-1">
+                  <span className="text-2xl font-black text-blue-700">{calculos.paresParaPayback}</span>
+                  <span className="text-xs font-bold text-slate-400 ml-1">PARES</span>
+                </div>
+                <p className="text-[10px] text-center text-slate-500 font-medium">Venda esses pares para recuperar o capital</p>
+              </div>
+
+              <div className="bg-slate-800 p-5 rounded-2xl shadow-lg flex flex-col justify-between text-white">
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Custo por Par</p>
+                <h3 className="text-2xl font-black mt-1 text-blue-400">
+                  {formatCurrency(calculos.custoTotalUnitario)}
+                </h3>
+                <p className="text-[10px] text-slate-400 font-medium">Preço mínimo de venda "no zero"</p>
+              </div>
+            </div>
+
+            {/* Painel de Sócios */}
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+              <h3 className="text-sm font-black text-slate-400 uppercase mb-6 flex items-center gap-2 tracking-widest">
+                <Users className="w-4 h-4" /> Distribuição de Resultados
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">Reserva Empresa</p>
+                  <p className="text-xl font-black text-slate-800">{formatCurrency(calculos.valorReserva)}</p>
+                  <p className="text-[10px] text-slate-500 mt-1 italic">Para novas compras</p>
+                </div>
+                <div className="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                  <p className="text-[10px] font-bold text-blue-400 uppercase">Sócio 01</p>
+                  <p className="text-xl font-black text-blue-800">{formatCurrency(calculos.valorCadaSocio)}</p>
+                </div>
+                <div className="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                  <p className="text-[10px] font-bold text-blue-400 uppercase">Sócio 02</p>
+                  <p className="text-xl font-black text-blue-800">{formatCurrency(calculos.valorCadaSocio)}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Comparativo de Estratégia */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+              <div className="p-6 bg-slate-50 border-b border-slate-100">
+                <h3 className="text-sm font-black text-slate-800 uppercase flex items-center gap-2 tracking-widest">
+                  <ArrowRightLeft className="w-4 h-4 text-blue-600" /> Comparativo de Canais
+                </h3>
+              </div>
+              <div className="grid grid-cols-2">
+                <div className="p-6 border-r border-slate-100 hover:bg-slate-50 transition-colors">
+                  <div className="flex items-center gap-2 text-slate-400 mb-2">
+                    <Truck className="w-4 h-4" />
+                    <span className="text-xs font-black uppercase">Venda Atacado (Mercados)</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mb-1">Preço Sugerido: R$ 11,50</p>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-black text-slate-800">{formatCurrency(calculos.lucroMercadoPar)}</span>
+                    <span className="text-xs font-bold text-slate-400">/par</span>
+                  </div>
+                  <div className="mt-4 inline-block px-2 py-1 bg-green-100 text-green-700 text-[10px] font-black rounded uppercase">Alto Giro</div>
+                </div>
+                <div className="p-6 hover:bg-slate-50 transition-colors">
+                  <div className="flex items-center gap-2 text-slate-400 mb-2">
+                    <ShoppingCart className="w-4 h-4" />
+                    <span className="text-xs font-black uppercase">Venda Varejo (Sítios)</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mb-1">Seu Preço: {formatCurrency(dados.precoVendaUnitario)}</p>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-black text-blue-600">{formatCurrency(calculos.lucroSitioPar)}</span>
+                    <span className="text-xs font-bold text-slate-400">/par</span>
+                  </div>
+                  <div className="mt-4 inline-block px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-black rounded uppercase">Alta Margem</div>
+                </div>
+              </div>
+            </div>
+
+            {/* DRE Simplificada */}
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+               <h3 className="text-sm font-black text-slate-400 uppercase mb-4 flex items-center gap-2 tracking-widest">
+                <RefreshCcw className="w-4 h-4" /> Fluxo de Caixa da Remessa
+              </h3>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-slate-500 font-medium">(+) Receita Total Esperada</span>
+                  <span className="font-bold text-green-600">{formatCurrency(calculos.faturamentoTotal)}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-slate-500 font-medium">(-) Custos de Produto & Logística</span>
+                  <span className="font-bold text-red-400">({formatCurrency(calculos.custoTotalVenda)})</span>
+                </div>
+                <div className="flex justify-between items-center text-sm pb-2 border-b border-slate-50">
+                  <span className="text-slate-500 font-medium">(-) Despesas Operacionais Fixas</span>
+                  <span className="font-bold text-red-400">({formatCurrency(dados.despesasFixas)})</span>
+                </div>
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-slate-800 font-black uppercase text-xs">Resultado Líquido</span>
+                  <span className="text-xl font-black text-slate-900">{formatCurrency(calculos.lucroLiquidoTotal)}</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
